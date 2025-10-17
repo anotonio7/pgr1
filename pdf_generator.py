@@ -892,12 +892,30 @@ class PGRPDFGenerator:
         
         # **MELHORIA: Texto mais conciso**
         nr17_text = """
-        <b>7.1 Fundamentação Legal - NR-17</b><br/>
-        A <b>NR-17</b> estabelece parâmetros para adaptação das condições de trabalho 
-        às características psicofisiológicas dos trabalhadores.<br/><br/>
-        
-        <b>Principais aspectos aplicáveis:</b><br/>
-        """
+         <b>7.1 Fundamentação Legal - NR-17</b><br/>
+         A <b>NR-17</b> estabelece parâmetros para adaptação das condições de trabalho 
+         às características psicofisiológicas dos trabalhadores, buscando promover 
+         bem-estar, saúde e produtividade.<br/><br/>
+
+         <b>Principais aspectos aplicáveis:</b><br/>
+         • Ergonomia física: mobiliário, equipamentos, posturas, esforços repetitivos e iluminação adequada.<br/>
+         • Ergonomia cognitiva: atenção, memória, percepção e processamento de informações.<br/>
+         • Ergonomia organizacional: ritmo de trabalho, pausas, turnos e organização das tarefas.<br/>
+         • Fatores psicossociais: estresse, ansiedade, burnout e relações interpessoais.<br/>
+         • Avaliação de riscos: levantamento de cargas físicas e mentais no ambiente de trabalho.<br/>
+         • Prevenção de acidentes e doenças ocupacionais relacionadas a esforços repetitivos.<br/>
+         • Promoção da qualidade de vida no trabalho (QVT) e programas de bem-estar.<br/>
+         • Suporte psicológico: acompanhamento de saúde mental e intervenção preventiva.<br/>
+         • Treinamentos periódicos: ergonomia, gestão emocional e prevenção de estresse.<br/>
+         • Monitoramento de indicadores: absenteísmo, turnover, queixas de fadiga e afastamentos.<br/>
+         • Gestão de mudanças: impactos psicossociais em reestruturações e fusões.<br/>
+         • Ações corretivas: adaptação de funções, mobiliário e carga de trabalho.<br/>
+         • Cultura organizacional: ambiente inclusivo, seguro e equilibrado.<br/>
+         • Supervisão empática: lideranças treinadas em escuta ativa e gestão de conflitos.<br/>
+         • Conclusão: A NR-17 integra ergonomia física, cognitiva e organizacional para 
+         sustentabilidade e bem-estar no trabalho.<br/>
+    """
+
         
         self.story.append(Paragraph(nr17_text, self.styles['CustomNormal']))
         
@@ -1143,7 +1161,23 @@ class PGRPDFGenerator:
          • Incentivar a comunicação aberta sobre riscos e melhorias;<br/>
          • Monitorar indicadores de SST e cobrar resultados nas reuniões de gestão;<br/>
          • Garantir que todos os colaboradores entendam suas responsabilidades e direitos relacionados à segurança e saúde no trabalho.
-       """
+         • Revisar periodicamente o PGR e adaptar estratégias conforme mudanças organizacionais ou legais;<br/>
+         • Promover a integração entre áreas para a eficácia das medidas de controle;<br/>
+         • Avaliar resultados das ações preventivas e reconhecer boas práticas;<br/>
+         • Estimular a cultura de segurança e responsabilidade compartilhada entre todos os colaboradores
+         <b>11.4 Recomendações Finais</b><br/>
+         • Revisar continuamente todos os processos de SST e atualizar o PGR sempre que necessário;<br/>
+         • Incentivar o reporte de riscos e quase-acidentes por todos os colaboradores;<br/>
+         • Implementar campanhas de conscientização sobre segurança e ergonomia;<br/>
+         • Fortalecer a comunicação entre áreas para prevenção de incidentes;<br/>
+         • Realizar auditorias internas periódicas para verificar conformidade;<br/>
+         • Garantir a manutenção preventiva de equipamentos e EPIs;<br/>
+         • Promover a saúde mental e qualidade de vida no trabalho;<br/>
+         • Avaliar e ajustar políticas de trabalho remoto ou híbrido quando aplicável;<br/>
+          • Estabelecer indicadores de desempenho de segurança mensuráveis e periódicos;<br/>
+         • Registrar e divulgar boas práticas de SST entre todas as unidades da organização.
+
+        """
 
 
         self.story.append(Paragraph(consideracoes_text, self.styles['CustomNormal']))
