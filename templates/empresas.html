@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PGR - Programa de Gerenciamento de Riscos (NR-1 e NR-17)</title>
+    <style>
+        /* ===== ESTILOS GERAIS ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid #e0e0e0;
+        }
+
+        h1, h2, h3 {
+            color: #2c3e50;
+            margin-top: 0;
+        }
+
+        h1 {
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 28px;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+            margin-top: 30px;
+            font-size: 22px;
+            color: #34495e;
+        }
+
+        h3 {
+            font-size: 18px;
+            margin-top: 20px;
+            color: #34495e;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input[type="text"], input[type="number"], textarea, select {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, textarea:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            background: white;
+        }
+
+        button {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        button:disabled {
+            background: #bdc3c7;
+            transform: none;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        hr {
+            border: none;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #3498db, transparent);
+            margin: 25px 0;
+        }
+
+        .card {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        /* ===== ESTILOS DA MATRIZ DE RISCO ===== */
+        #matriz-risco-visual {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 2px;
+            border: 2px solid #34495e;
+            margin-top: 20px;
+            background-color: #34495e;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .celula {
+            padding: 12px;
+            text-align: center;
+            font-size: 11px;
+            border: 1px solid #ddd;
+            background-color: #eee;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .celula:hover {
+            transform: scale(1.05);
+            z-index: 1;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .header {
+            font-weight: bold;
+            background: linear-gradient(135deg, #34495e, #2c3e50) !important;
+            color: white;
+        }
+
+        /* Cores da Matriz (Prob x Imp: 1-5) */
+        .R_BAIXO { background: linear-gradient(135deg, #2ecc71, #27ae60) !important; color: white; }
+        .R_MEDIO { background: linear-gradient(135deg, #f39c12, #e67e22) !important; color: white; }
+        .R_ALTO { background: linear-gradient(135deg, #e74c3c, #c0392b) !important; color: white; }
+
+        /* ===== ESTILOS PARA IMPRESSÃO/PDF ===== */
+        @media print {
+            @page { margin: 15mm; size: A4; }
+            body { margin: 0; padding: 0; font-size: 11pt; background: white; color: black; line-height: 1.4; }
+            .container { box-shadow: none; border: 1px solid #000; padding: 15mm; margin: 0; max-width: none; border-radius: 0; }
+            h1 { text-align: center; margin-top: 0; padding-top: 0; font-size: 18pt; border-bottom: 2px solid #000; }
+            h2, h3, h4 { page-break-after: avoid; margin-top: 15pt; }
+            section:not(#relatorio-section) { display: none; }
+            .page-break { page-break-after: always; }
+            .matriz-risco-print table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+            .matriz-risco-print td, .matriz-risco-print th { border: 1px solid #000; padding: 5px; text-align: center; font-size: 9pt; }
+            .page-footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; font-size: 8pt; padding: 5px 20px; border-top: 1px solid #000; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            table, img, figure { page-break-inside: avoid; }
+            h1, h2, h3 { page-break-after: avoid; }
+        }
+
+        .print-only { display: none; }
+
+        /* ===== ESTILOS RESPONSIVOS ===== */
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            #matriz-risco-visual { grid-template-columns: repeat(6, 1fr); }
+            .celula { font-size: 9px; padding: 5px; min-height: 35px; }
+        }
+
+        /* ===== ESTILOS PARA BOTÕES ESPECIAIS ===== */
+        .btn-success { background: linear-gradient(135deg, #27ae60, #219653); }
+        .btn-success:hover { background: linear-gradient(135deg, #219653, #1e8449); }
+        .btn-danger { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .btn-danger:hover { background: linear-gradient(135deg, #c0392b, #a93226); }
+        .btn-pdf { background: linear-gradient(135deg, #2c3e50, #34495e); }
+        .btn-pdf:hover { background: linear-gradient(135deg, #34495e, #2c3e50); }
+
+        .status-message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 4px solid;
+        }
+
+        .status-success { background-color: #d4edda; color: #155724; border-left-color: #28a745; }
+        .status-error { background-color: #f8d7da; color: #721c24; border-left-color: #dc3545; }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, .3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ===== NOVOS ESTILOS ===== */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number { font-size: 2em; font-weight: bold; margin-bottom: 5px; }
+        .stat-label { font-size: 0.9em; opacity: 0.9; }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .risk-low { background: #2ecc71; color: white; }
+        .risk-medium { background: #f39c12; color: white; }
+        .risk-high { background: #e74c3c; color: white; }
+
+        .section-toggle {
+            background: none;
+            border: none;
+            color: #3498db;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .section-content { transition: all 0.3s ease; }
+        .hidden { display: none; }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #f39c12, #e74c3c);
+            transition: width 0.3s ease;
+        }
+
+        /* ===== ESTILOS PARA CONTEÚDO NR-1 E NR-17 ===== */
+        .nr-content {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .nr-article {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nr-article h3 {
+            color: #2c3e50;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .legal-reference {
+            background: #e8f4fc;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-style: italic;
+            border-left: 4px solid #3498db;
+        }
+
+        .compliance-checklist {
+            background: #f0f8f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #27ae60;
+        }
+
+        .checklist-item {
+            margin: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .checklist-item:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .risk-matrix-explanation {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        .page-break {
+            page-break-after: always;
+            break-after: page;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🏢 PGR - Programa de Gerenciamento de Riscos (NR-1 e NR-17)</h1>
+
+        <!-- Seção de Conteúdo NR-1 e NR-17 -->
+        <section id="nr-content-section">
+            <button class="section-toggle" onclick="toggleSection('nr-content')">
+                📚 CONTEÚDO TÉCNICO - NR-1 e NR-17 (30 Páginas) ▼
+            </button>
+            <div id="nr-content" class="section-content">
+
+                <!-- Página 1-2: Introdução -->
+                <div class="nr-article">
+                    <h2>1. INTRODUÇÃO AO SISTEMA DE NORMAS REGULAMENTADORAS</h2>
+                    <div class="legal-reference">
+                        <strong>Referência Legal:</strong> Portaria MTb n.º 3.214, de 08 de junho de 1978
+                    </div>
+                    <p>O Sistema de Normas Regulamentadoras (NRs) constitui o principal instrumento normativo do Ministério do Trabalho e Emprego para regulamentar as disposições contidas no Capítulo V, Título II, da Consolidação das Leis do Trabalho (CLT), que trata da Segurança e Medicina do Trabalho.</p>
+
+                    <h3>1.1 Contexto Histórico e Evolução</h3>
+                    <p>As Normas Regulamentadoras foram estabelecidas pela Portaria MTb n.º 3.214/78, representando um marco na evolução da legislação de segurança e saúde no trabalho no Brasil. Inicialmente composta por 28 normas, o sistema expandiu-se significativamente ao longo dos anos, incorporando novas exigências técnicas e adaptando-se às transformações no mundo do trabalho.</p>
+
+                    <h3>1.2 Hierarquia e Estrutura do Sistema NR</h3>
+                    <p>O sistema possui uma estrutura hierárquica bem definida, onde a <strong>NR-1</strong> atua como norma geral, estabelecendo os princípios fundamentais e o campo de aplicação para todas as demais normas. As demais NRs tratam de aspectos específicos da segurança e saúde no trabalho, sendo que algumas possuem caráter transversal, como a NR-17 (Ergonomia).</p>
+                </div>
+
+                <!-- Página 3-5: NR-1 Detalhada -->
+                <div class="nr-article">
+                    <h2>2. NR-1 - DISPOSIÇÕES GERAIS E GESTÃO DE RISCOS OCUPACIONAIS</h2>
+                    <div class="legal-reference">
+                        <strong>Atualização:</strong> Portaria SEPRT n.º 6.734, de 09 de março de 2020
+                    </div>
+
+                    <h3>2.1 Objetivo e Campo de Aplicação</h3>
+                    <p>A NR-1 estabelece as disposições gerais, o campo de aplicação, os termos e as definições comuns às demais Normas Regulamentadoras de Segurança e Saúde no Trabalho. Aplica-se a todos os empregadores e trabalhadores regidos pela Consolidação das Leis do Trabalho (CLT), abrangendo os setores privados e públicos.</p>
+
+                    <h3>2.2 Programa de Gerenciamento de Riscos (PGR)</h3>
+                    <p>O PGR representa a evolução do antigo PPRA (Programa de Prevenção de Riscos Ambientais), incorporando uma abordagem mais abrangente e integrada da gestão de riscos ocupacionais. Deve contemplar:</p>
+
+                    <div class="compliance-checklist">
+                        <h4>Componentes Obrigatórios do PGR:</h4>
+                        <div class="checklist-item">Antecipação e identificação de perigos e avaliação de riscos</div>
+                        <div class="checklist-item">Estabelecimento de prioridades e metas de avaliação e controle</div>
+                        <div class="checklist-item">Plano de ação para implementação das medidas de controle</div>
+                        <div class="checklist-item">Avaliação da eficácia das medidas implementadas</div>
+                        <div class="checklist-item">Documentação e registro de todas as etapas do processo</div>
+                        <div class="checklist-item">Monitoramento e revisão periódica do programa</div>
+                    </div>
+
+                    <h3>2.3 Responsabilidades Legais</h3>
+                    <p>O empregador tem a obrigação legal de implementar e manter o PGR, garantindo:</p>
+                    <ul>
+                        <li>Análise prévia dos riscos ocupacionais</li>
+                        <li>Implementação de medidas de proteção coletiva e individual</li>
+                        <li>Capacitação e treinamento dos trabalhadores</li>
+                        <li>Manutenção de documentação comprobatória</li>
+                        <li>Participação dos trabalhadores no processo de gestão de riscos</li>
+                    </ul>
+                </div>
+
+                <!-- Página 6-8: NR-17 Fundamentos -->
+                <div class="nr-article">
+                    <h2>3. NR-17 - ERGONOMIA: FUNDAMENTOS E APLICAÇÃO</h2>
+                    <div class="legal-reference">
+                        <strong>Base Legal:</strong> Portaria MTb n.º 3.751, de 23 de novembro de 1990
+                    </div>
+
+                    <h3>3.1 Conceito e Objetivos da Ergonomia</h3>
+                    <p>A NR-17 tem como objetivo estabelecer parâmetros que permitam a adaptação das condições de trabalho às características psicofisiológicas dos trabalhadores, de modo a proporcionar máximo conforto, segurança e desempenho eficiente.</p>
+
+                    <p>A ergonomia, conforme definida pela norma, compreende o estudo da adaptação do trabalho ao homem, abrangendo aspectos como:</p>
+
+                    <div class="compliance-checklist">
+                        <div class="checklist-item">Organização do trabalho</div>
+                        <div class="checklist-item">Concepção de postos de trabalho</div>
+                        <div class="checklist-item">Projeto de máquinas e equipamentos</div>
+                        <div class="checklist-item">Arranjo físico dos ambientes de trabalho</div>
+                        <div class="checklist-item">Interface homem-máquina</div>
+                    </div>
+
+                    <h3>3.2 Análise Ergonômica do Trabalho (AET)</h3>
+                    <p>A AET constitui ferramenta fundamental para implementação da NR-17, envolvendo:</p>
+                    <ul>
+                        <li>Caracterização das tarefas e atividades</li>
+                        <li>Identificação das demandas físicas e cognitivas</li>
+                        <li>Avaliação dos fatores de risco ergonômico</li>
+                        <li>Proposição de medidas corretivas e preventivas</li>
+                    </ul>
+                </div>
+
+                <!-- Página 9-12: Aspectos Psicossociais -->
+                <div class="nr-article">
+                    <h2>4. ASPECTOS PSICOSSOCIAIS NA NR-17</h2>
+
+                    <h3>4.1 Organização do Trabalho e Fatores Psicossociais</h3>
+                    <p>A NR-17 estabelece que a organização do trabalho deve ser adequada às características psicofisiológicas dos trabalhadores, considerando particularmente:</p>
+
+                    <div class="compliance-checklist">
+                        <h4>Fatores Psicossociais Relevantes:</h4>
+                        <div class="checklist-item">Ritmo de trabalho</div>
+                        <div class="checklist-item">Conteúdo das tarefas</div>
+                        <div class="checklist-item">Grau de autonomia</div>
+                        <div class="checklist-item">Relacionamentos interpessoais</div>
+                        <div class="checklist-item">Clima organizacional</div>
+                        <div class="checklist-item">Jornada de trabalho e pausas</div>
+                    </div>
+
+                    <h3>4.2 Riscos Psicossociais e Saúde Mental</h3>
+                    <p>Os riscos psicossociais referem-se às interações entre conteúdo, organização e gestão do trabalho, por um lado, e as competências e necessidades dos trabalhadores, por outro, que podem influenciar a saúde através de percepções e experiências.</p>
+
+                    <div class="risk-matrix-explanation">
+                        <h4>Principais Riscos Psicossociais Identificáveis:</h4>
+                        <ul>
+                            <li><strong>Demanda de Trabalho:</strong> Pressão por produtividade, prazos curtos, carga mental excessiva</li>
+                            <li><strong>Autonomia:</strong> Limitação na tomada de decisões, controle restrito sobre o trabalho</li>
+                            <li><strong>Suporte Social:</strong> Relacionamentos com colegas e superiores, cultura organizacional</li>
+                            <li><strong>Recompensas:</strong> Reconhecimento, remuneração, perspectivas de carreira</li>
+                            <li><strong>Justiça:</strong> Equidade no tratamento, transparência nas decisões</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Página 13-16: Implementação Prática -->
+                <div class="nr-article">
+                    <h2>5. IMPLEMENTAÇÃO PRÁTICA: INTEGRANDO NR-1 E NR-17</h2>
+
+                    <h3>5.1 Metodologia de Avaliação de Riscos</h3>
+                    <p>A integração entre NR-1 e NR-17 exige uma abordagem sistemática para identificação e avaliação de riscos, utilizando ferramentas como:</p>
+
+                    <div class="compliance-checklist">
+                        <div class="checklist-item">Matriz de Risco (Probabilidade x Impacto)</div>
+                        <div class="checklist-item">Checklists ergonômicos</div>
+                        <div class="checklist-item">Análise de postos de trabalho</div>
+                        <div class="checklist-item">Entrevistas e questionários com trabalhadores</div>
+                        <div class="checklist-item">Observação direta das atividades</div>
+                    </div>
+
+                    <h3>5.2 Matriz de Risco Aplicada à Ergonomia</h3>
+                    <p>A matriz de risco constitui ferramenta essencial para priorização das ações corretivas. Neste sistema, utilizamos uma matriz 5x5 que considera:</p>
+
+                    <div class="risk-matrix-explanation">
+                        <h4>Critérios de Avaliação:</h4>
+                        <p><strong>Probabilidade (1-5):</strong></p>
+                        <ul>
+                            <li>1 - Improvável (ocorre raramente)</li>
+                            <li>2 - Remota (pode ocorrer ocasionalmente)</li>
+                            <li>3 - Possível (pode ocorrer esporadicamente)</li>
+                            <li>4 - Provável (ocorre regularmente)</li>
+                            <li>5 - Quase certo (ocorre frequentemente)</li>
+                        </ul>
+
+                        <p><strong>Impacto (1-5):</strong></p>
+                        <ul>
+                            <li>1 - Insignificante (sem consequências relevantes)</li>
+                            <li>2 - Menor (tratamento simples, ausência breve)</li>
+                            <li>3 - Moderado (tratamento médico, afastamento moderado)</li>
+                            <li>4 - Significativo (lesão permanente, afastamento prolongado)</li>
+                            <li>5 - Catastrófico (incapacidade, morte)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Página 17-20: Medidas de Controle -->
+                <div class="nr-article">
+                    <h2>6. PLANO DE AÇÃO E MEDIDAS CORRETIVAS</h2>
+                    <h3>6.1 Hierarquia de Medidas de Controle</h3>
+                    <p>A implementação de medidas de controle deve seguir a hierarquia estabelecida pela NR-1:</p>
+                    <ol>
+                        <li><strong>Eliminação:</strong> Remover completamente o risco</li>
+                        <li><strong>Substituição:</strong> Substituir por alternativa menos perigosa</li>
+                        <li><strong>Controles de Engenharia:</strong> Isolamento, ventilação, proteções</li>
+                        <li><strong>Controles Administrativos:</strong> Rotação de tarefas, pausas, treinamento</li>
+                        <li><strong>EPIs:</strong> Equipamentos de Proteção Individual</li>
+                    </ol>
+
+                    <h3>6.2 Exemplos de Medidas Específicas para Riscos Psicossociais</h3>
+                    <div class="compliance-checklist">
+                        <div class="checklist-item">Redesenho de tarefas para aumentar a autonomia</div>
+                        <div class="checklist-item">Implementação de pausas regulares e adequadas</div>
+                        <div class="checklist-item">Programas de gestão do estresse</div>
+                        <div class="checklist-item">Capacitação de líderes em gestão de pessoas</div>
+                        <div class="checklist-item">Políticas claras de combate ao assédio moral</div>
+                    </div>
+                </div>
+
+                <!-- Página 21-24: Documentação e Registros -->
+                <div class="nr-article">
+                    <h2>7. DOCUMENTAÇÃO E REGISTROS OBRIGATÓRIOS</h2>
+
+                    <h3>7.1 Documentação do PGR</h3>
+                    <p>O Programa de Gerenciamento de Riscos deve ser documentado e os registros mantidos à disposição da fiscalização, incluindo:</p>
+
+                    <div class="compliance-checklist">
+                        <div class="checklist-item">Identificação dos riscos ocupacionais</div>
+                        <div class="checklist-item">Plano de ação com prazos e responsáveis</div>
+                        <div class="checklist-item">Registro das medidas de controle implementadas</div>
+                        <div class="checklist-item">Resultados das avaliações ambientais</div>
+                        <div class="checklist-item">Laudos e pareceres técnicos</div>
+                        <div class="checklist-item">Comprovação da capacitação dos trabalhadores</div>
+                    </div>
+
+                    <h3>7.2 Prazo de Guarda de Documentos</h3>
+                    <p>Os documentos relacionados à segurança e saúde no trabalho devem ser guardados pelo prazo mínimo de:</p>
+                    <ul>
+                        <li><strong>20 anos</strong> - Para documentos relacionados a exposição a agentes nocivos</li>
+                        <li><strong>5 anos</strong> - Para demais documentos do PGR</li>
+                    </ul>
+                </div>
+
+                <!-- Página 25-30: Casos Práticos e Anexos -->
+                <div class="nr-article">
+                    <h2>8. CASOS PRÁTICOS E ANEXOS TÉCNICOS</h2>
+
+                    <h3>8.1 Exemplo de Aplicação: Setor de Teleatendimento</h3>
+                    <p>No setor de teleatendimento, os principais riscos ergonômicos e psicossociais incluem:</p>
+
+                    <div class="risk-matrix-explanation">
+                        <ul>
+                            <li><strong>Riscos Físicos:</strong> Postura estática prolongada, movimentos repetitivos</li>
+                            <li><strong>Riscos Psicossociais:</strong> Pressão por metas, monitoramento constante, baixa autonomia</li>
+                            <li><strong>Riscos Ambientais:</strong> Ruído, iluminação inadequada</li>
+                        </ul>
+                    </div>
+
+                    <h3>8.2 Checklist de Verificação de Conformidade</h3>
+                    <div class="compliance-checklist">
+                        <div class="checklist-item">Os postos de trabalho permitem alternância postural?</div>
+                        <div class="checklist-item">Existem pausas regulares durante a jornada?</div>
+                        <div class="checklist-item">Os equipamentos são ajustáveis às características dos trabalhadores?</div>
+                        <div class="checklist-item">Há programa de ginástica laboral?</div>
+                        <div class="checklist-item">Os trabalhadores recebem treinamento sobre os riscos ergonômicos?</div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Estatísticas Rápidas -->
+        <div class="stats-container" id="stats-container">
+            <div class="stat-card">
+                <div class="stat-number" id="total-riscos">0</div>
+                <div class="stat-label">Riscos Cadastrados</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="total-setores">0</div>
+                <div class="stat-label">Setores Avaliados</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="total-psicossocial">0</div>
+                <div class="stat-label">Avaliações Psicossociais</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="riscos-altos">0</div>
+                <div class="stat-label">Riscos Altos</div>
+            </div>
+        </div>
+
+        <section id="cadastro-empresa">
+            <button class="section-toggle" onclick="toggleSection('empresa-content')">
+                📋 1. Dados da Empresa ▼
+            </button>
+            <div id="empresa-content" class="section-content">
+                <form id="form-empresa">
+                    <div class="form-group">
+                        <label for="razaoSocial">Razão Social:</label>
+                        <input type="text" id="razaoSocial" required placeholder="Digite a razão social da empresa">
+                    </div>
+                    <div class="form-group">
+                        <label for="cnpj">CNPJ:</label>
+                        <input type="text" id="cnpj" placeholder="00.000.000/0000-00">
+                    </div>
+                    <div class="form-group">
+                        <label for="endereco">Endereço:</label>
+                        <input type="text" id="endereco" placeholder="Digite o endereço completo">
+                    </div>
+                    <button type="submit" id="btn-salvar-empresa">
+                        <span class="loading" id="loading-empresa" style="display: none;"></span>
+                        💾 Salvar Dados da Empresa
+                    </button>
+                    <div id="status-empresa" class="status-message"></div>
+                </form>
+            </div>
+        </section>
+
+        <section id="cadastro-setores">
+            <button class="section-toggle" onclick="toggleSection('setores-content')">
+                🏭 2. Cadastro de Setores, Riscos e Matriz ▼
+            </button>
+            <div id="setores-content" class="section-content">
+                <form id="form-setor">
+                    <div class="form-group">
+                        <label for="nomeSetor">Nome do Setor:</label>
+                        <input type="text" id="nomeSetor" required placeholder="Ex: Produção, Administrativo, Almoxarifado">
+                    </div>
+                    <div class="form-group">
+                        <label for="funcaoSetor">Funções/Atividades no Setor:</label>
+                        <textarea id="funcaoSetor" rows="2" placeholder="Descreva as principais atividades realizadas no setor"></textarea>
+                    </div>
+
+                    <hr>
+
+                    <h3>🔍 Avaliação de Risco</h3>
+                    <div class="form-group">
+                        <label for="riscoDescricao">Descrição do Perigo/Risco:</label>
+                        <input type="text" id="riscoDescricao" required placeholder="Ex: Ruído, Quedas, Sobrecarga, Produtos Químicos">
+                    </div>
+                    <div class="form-group" style="display: flex; gap: 20px;">
+                        <div style="flex: 1;">
+                            <label for="riscoProbabilidade">Probabilidade (1 a 5):</label>
+                            <input type="number" id="riscoProbabilidade" min="1" max="5" required>
+                            <small style="color: #666;">1 = Raro, 5 = Muito Provável</small>
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="riscoImpacto">Impacto (1 a 5):</label>
+                            <input type="number" id="riscoImpacto" min="1" max="5" required>
+                            <small style="color: #666;">1 = Trivial, 5 = Extremo</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nível de Risco Calculado:</label>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="nivel-risco-bar" style="width: 0%"></div>
+                        </div>
+                        <div id="nivel-risco-text" style="text-align: center; font-weight: bold; margin-top: 5px;">
+                            Nível: <span id="nivel-valor">0</span> - <span id="nivel-classificacao">Não calculado</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btn-salvar-setor">
+                        <span class="loading" id="loading-setor" style="display: none;"></span>
+                        ➕ Cadastrar Setor e Risco
+                    </button>
+                </form>
+                <hr>
+                <h3>📊 Inventário de Riscos e Matriz Visual</h3>
+                <div id="lista-setores" style="margin-top: 20px;"></div>
+            </div>
+        </section>
+
+        <section id="matriz-risco-section">
+            <button class="section-toggle" onclick="toggleSection('matriz-content')">
+                🎯 3. Matriz de Risco Global (5x5) ▼
+            </button>
+            <div id="matriz-content" class="section-content">
+                <div id="matriz-risco-visual">
+                    <!-- Cabeçalho da matriz -->
+                    <div class="header celula">P\I</div>
+                    <div class="header celula">1 (Trivial)</div>
+                    <div class="header celula">2 (Baixo)</div>
+                    <div class="header celula">3 (Médio)</div>
+                    <div class="header celula">4 (Alto)</div>
+                    <div class="header celula">5 (Extremo)</div>
+
+                    <!-- Linha 5 -->
+                    <div class="header celula">5 (Muito Provável)</div>
+                    <div class="celula R_MEDIO" data-prob="5" data-imp="1"></div>
+                    <div class="celula R_MEDIO" data-prob="5" data-imp="2"></div>
+                    <div class="celula R_ALTO" data-prob="5" data-imp="3"></div>
+                    <div class="celula R_ALTO" data-prob="5" data-imp="4"></div>
+                    <div class="celula R_ALTO" data-prob="5" data-imp="5"></div>
+
+                    <!-- Linha 4 -->
+                    <div class="header celula">4 (Provável)</div>
+                    <div class="celula R_BAIXO" data-prob="4" data-imp="1"></div>
+                    <div class="celula R_MEDIO" data-prob="4" data-imp="2"></div>
+                    <div class="celula R_MEDIO" data-prob="4" data-imp="3"></div>
+                    <div class="celula R_ALTO" data-prob="4" data-imp="4"></div>
+                    <div class="celula R_ALTO" data-prob="4" data-imp="5"></div>
+
+                    <!-- Linha 3 -->
+                    <div class="header celula">3 (Moderada)</div>
+                    <div class="celula R_BAIXO" data-prob="3" data-imp="1"></div>
+                    <div class="celula R_BAIXO" data-prob="3" data-imp="2"></div>
+                    <div class="celula R_MEDIO" data-prob="3" data-imp="3"></div>
+                    <div class="celula R_MEDIO" data-prob="3" data-imp="4"></div>
+                    <div class="celula R_ALTO" data-prob="3" data-imp="5"></div>
+
+                    <!-- Linha 2 -->
+                    <div class="header celula">2 (Improvável)</div>
+                    <div class="celula R_BAIXO" data-prob="2" data-imp="1"></div>
+                    <div class="celula R_BAIXO" data-prob="2" data-imp="2"></div>
+                    <div class="celula R_BAIXO" data-prob="2" data-imp="3"></div>
+                    <div class="celula R_MEDIO" data-prob="2" data-imp="4"></div>
+                    <div class="celula R_MEDIO" data-prob="2" data-imp="5"></div>
+
+                    <!-- Linha 1 -->
+                    <div class="header celula">1 (Raro)</div>
+                    <div class="celula R_BAIXO" data-prob="1" data-imp="1"></div>
+                    <div class="celula R_BAIXO" data-prob="1" data-imp="2"></div>
+                    <div class="celula R_BAIXO" data-prob="1" data-imp="3"></div>
+                    <div class="celula R_BAIXO" data-prob="1" data-imp="4"></div>
+                    <div class="celula R_MEDIO" data-prob="1" data-imp="5"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="psicossocial-section">
+            <button class="section-toggle" onclick="toggleSection('psicossocial-content')">
+                🧠 4. Avaliação de Riscos Psicossociais (NR-01) ▼
+            </button>
+            <div id="psicossocial-content" class="section-content">
+                <form id="form-psicossocial">
+                    <div class="form-group">
+                        <label for="setorPsico">Setor para Avaliação:</label>
+                        <select id="setorPsico" required>
+                            <option value="">Carregando Setores...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="demandaPsico">Demanda de Trabalho (Carga, Prazo, Ritmo):</label>
+                        <textarea id="demandaPsico" rows="3" required placeholder="Descreva as demandas e pressões do trabalho neste setor"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="autonomiaPsico">Autonomia/Controle sobre o Trabalho:</label>
+                        <select id="autonomiaPsico" required>
+                            <option value="Alta">Alta Autonomia</option>
+                            <option value="Média">Média Autonomia</option>
+                            <option value="Baixa">Baixa Autonomia</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="suportePsico">Suporte Social (Colegas e Liderança):</label>
+                        <select id="suportePsico" required>
+                            <option value="Adequado">Suporte Adequado</option>
+                            <option value="Médio">Suporte Médio</option>
+                            <option value="Precário">Suporte Precário</option>
+                        </select>
+                    </div>
+                    <button type="submit" id="btn-salvar-psicossocial">
+                        <span class="loading" id="loading-psicossocial" style="display: none;"></span>
+                        📝 Registrar Avaliação Psicossocial
+                    </button>
+                </form>
+                <div id="lista-psicossocial" style="margin-top: 20px;"></div>
+            </div>
+        </section>
+
+        <section id="relatorio-section">
+            <button class="section-toggle" onclick="toggleSection('relatorio-content')">
+                📄 5. Geração do Relatório PGR Profissional ▼
+            </button>
+            <div id="relatorio-content" class="section-content">
+                <div style="background: linear-gradient(135deg, #f8f9fa, #e9ecef); padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                    <h3>🎯 Relatório PGR Completo (NR-01)</h3>
+                    <p>Gere um relatório profissional em PDF com:</p>
+                    <ul style="margin: 10px 0 10px 20px;">
+                        <li>Dados cadastrais da empresa</li>
+                        <li>Matriz de risco com gráficos profissionais</li>
+                        <li>Inventário detalhado de riscos</li>
+                        <li>Avaliações psicossociais</li>
+                        <li>Plano de ação e recomendações</li>
+                        <li>Análise estatística completa</li>
+                    </ul>
+                </div>
+
+                <button onclick="gerarPDFProfissional()" class="btn-pdf" style="width: 100%; padding: 15px; font-size: 16px;">
+                    🚀 Gerar Relatório PGR Profissional (PDF)
+                </button>
+
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button onclick="limparDados()" class="btn-danger" style="flex: 1;">
+                        🗑️ Limpar Todos os Dados
+                    </button>
+                    <button onclick="exportarDados()" class="btn-success" style="flex: 1;">
+                        📤 Exportar Dados
+                    </button>
+                </div>
+
+                <div id="status-pdf" class="status-message" style="margin-top: 15px;"></div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // =====================================================================
+        // 1. FUNÇÕES DE UTILIDADE E INTERFACE
+        // =====================================================================
+
+        function toggleSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            const toggle = event.target;
+            section.classList.toggle('hidden');
+            toggle.innerHTML = toggle.innerHTML.replace('▼', '►').replace('►', '▼');
+        }
+
+        function calcularNivelRisco() {
+            const probabilidade = parseInt(document.getElementById('riscoProbabilidade').value) || 0;
+            const impacto = parseInt(document.getElementById('riscoImpacto').value) || 0;
+            const nivel = probabilidade * impacto;
+
+            if (nivel > 0) {
+                const percentual = (nivel / 25) * 100;
+                document.getElementById('nivel-risco-bar').style.width = percentual + '%';
+                document.getElementById('nivel-valor').textContent = nivel;
+
+                let classificacao = '';
+                let cor = '';
+                if (nivel <= 8) {
+                    classificacao = 'BAIXO';
+                    cor = '#2ecc71';
+                } else if (nivel <= 15) {
+                    classificacao = 'MÉDIO';
+                    cor = '#f39c12';
+                } else {
+                    classificacao = 'ALTO';
+                    cor = '#e74c3c';
+                }
+
+                document.getElementById('nivel-classificacao').textContent = classificacao;
+                document.getElementById('nivel-classificacao').style.color = cor;
+                document.getElementById('nivel-risco-bar').style.background = `linear-gradient(90deg, #2ecc71, #f39c12, #e74c3c)`;
+            }
+        }
+
+        // Atualizar cálculo do nível de risco em tempo real
+        document.getElementById('riscoProbabilidade').addEventListener('input', calcularNivelRisco);
+        document.getElementById('riscoImpacto').addEventListener('input', calcularNivelRisco);
+
+        // =====================================================================
+        // 2. FUNÇÕES AJAX PARA COMUNICAÇÃO COM FLASK
+        // =====================================================================
+
+        // Salvar Dados da Empresa
+        document.getElementById('form-empresa').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const btnSalvar = document.getElementById('btn-salvar-empresa');
+            const loading = document.getElementById('loading-empresa');
+            const statusEmpresa = document.getElementById('status-empresa');
+
+            btnSalvar.disabled = true;
+            loading.style.display = 'inline-block';
+
+            const dadosEmpresa = {
+                razaoSocial: document.getElementById('razaoSocial').value,
+                cnpj: document.getElementById('cnpj').value,
+                endereco: document.getElementById('endereco').value
+            };
+
+            try {
+                const response = await fetch('/api/empresa', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(dadosEmpresa)
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    statusEmpresa.textContent = "✅ Dados da empresa salvos com sucesso!";
+                    statusEmpresa.className = "status-message status-success";
+                    atualizarEstatisticas();
+                } else {
+                    throw new Error(result.message || 'Erro ao salvar');
+                }
+            } catch (error) {
+                statusEmpresa.textContent = `❌ Erro ao salvar: ${error.message}`;
+                statusEmpresa.className = "status-message status-error";
+            } finally {
+                btnSalvar.disabled = false;
+                loading.style.display = 'none';
+
+                setTimeout(() => {
+                    statusEmpresa.textContent = '';
+                    statusEmpresa.className = 'status-message';
+                }, 5000);
+            }
+        });
+
+        // Salvar Dados de Setor e Risco
+        document.getElementById('form-setor').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const btnSalvar = document.getElementById('btn-salvar-setor');
+            const loading = document.getElementById('loading-setor');
+
+            btnSalvar.disabled = true;
+            loading.style.display = 'inline-block';
+
+            const dadosSetor = {
+                nomeSetor: document.getElementById('nomeSetor').value,
+                funcaoSetor: document.getElementById('funcaoSetor').value,
+                riscoDescricao: document.getElementById('riscoDescricao').value,
+                riscoProbabilidade: parseInt(document.getElementById('riscoProbabilidade').value),
+                riscoImpacto: parseInt(document.getElementById('riscoImpacto').value)
+            };
+
+            // Validações
+            if (!dadosSetor.nomeSetor || !dadosSetor.riscoDescricao) {
+                alert("⚠️ Por favor, preencha todos os campos obrigatórios.");
+                btnSalvar.disabled = false;
+                loading.style.display = 'none';
+                return;
+            }
+
+            if (dadosSetor.riscoProbabilidade < 1 || dadosSetor.riscoProbabilidade > 5 ||
+                dadosSetor.riscoImpacto < 1 || dadosSetor.riscoImpacto > 5) {
+                alert("⚠️ Probabilidade e Impacto devem estar entre 1 e 5.");
+                btnSalvar.disabled = false;
+                loading.style.display = 'none';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/setor', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(dadosSetor)
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    alert("✅ Setor e Risco cadastrados com sucesso!");
+                    document.getElementById('form-setor').reset();
+                    document.getElementById('nivel-risco-bar').style.width = '0%';
+                    document.getElementById('nivel-valor').textContent = '0';
+                    document.getElementById('nivel-classificacao').textContent = 'Não calculado';
+                    carregarSetoresEMatriz();
+                    atualizarEstatisticas();
+                } else {
+                    throw new Error(result.message || 'Erro ao salvar');
+                }
+            } catch (error) {
+                alert("❌ Erro ao salvar setor/risco: " + error.message);
+            } finally {
+                btnSalvar.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+
+        // Salvar Avaliação Psicossocial
+        document.getElementById('form-psicossocial').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const btnSalvar = document.getElementById('btn-salvar-psicossocial');
+            const loading = document.getElementById('loading-psicossocial');
+
+            btnSalvar.disabled = true;
+            loading.style.display = 'inline-block';
+
+            const dadosPsicossocial = {
+                setorPsico: document.getElementById('setorPsico').value,
+                demandaPsico: document.getElementById('demandaPsico').value,
+                autonomiaPsico: document.getElementById('autonomiaPsico').value,
+                suportePsico: document.getElementById('suportePsico').value
+            };
+
+            if (!dadosPsicossocial.setorPsico) {
+                alert("⚠️ Selecione um setor válido.");
+                btnSalvar.disabled = false;
+                loading.style.display = 'none';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/psicossocial', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(dadosPsicossocial)
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    alert("✅ Avaliação psicossocial registrada com sucesso!");
+                    document.getElementById('form-psicossocial').reset();
+                    carregarAvaliacoesPsicossociais();
+                    atualizarEstatisticas();
+                } else {
+                    throw new Error(result.message || 'Erro ao salvar');
+                }
+            } catch (error) {
+                alert("❌ Erro ao salvar avaliação: " + error.message);
+            } finally {
+                btnSalvar.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+
+        // =====================================================================
+        // 3. FUNÇÕES DE CARREGAMENTO DE DADOS
+        // =====================================================================
+
+        async function carregarSetoresEMatriz() {
+            const listaSetores = document.getElementById('lista-setores');
+            const selectPsico = document.getElementById('setorPsico');
+
+            listaSetores.innerHTML = '<h3>📋 Inventário de Riscos Ocupacionais:</h3>';
+            selectPsico.innerHTML = '<option value="">Selecione um Setor</option>';
+
+            // Estrutura para contar riscos na matriz
+            const matrizData = {};
+            for (let p = 1; p <= 5; p++) {
+                for (let i = 1; i <= 5; i++) {
+                    matrizData[`${p}_${i}`] = 0;
+                }
+            }
+
+            const setoresUnicos = new Set();
+
+            try {
+                const response = await fetch('/api/setores');
+                const result = await response.json();
+
+                if (result.setores && result.setores.length > 0) {
+                    result.setores.forEach(setor => {
+                        const risco = setor.risco;
+
+                        // Determinar classe de risco para o badge
+                        let riscoClass = '';
+                        if (risco.nivel <= 8) riscoClass = 'risk-low';
+                        else if (risco.nivel <= 15) riscoClass = 'risk-medium';
+                        else riscoClass = 'risk-high';
+
+                        // Adiciona à lista de setores e inventário
+                        listaSetores.innerHTML += `
+                            <div class="card">
+                                <strong>🏭 Setor:</strong> ${setor.nome}<br>
+                                <strong>📝 Funções:</strong> ${setor.funcoes}<br>
+                                <strong>⚠️ Risco:</strong> ${risco.descricao}<br>
+                                <strong>📊 Avaliação:</strong> P${risco.probabilidade} x I${risco.impacto} = Nível ${risco.nivel}
+                                <span class="risk-badge ${riscoClass}">${riscoClass.replace('risk-', '').toUpperCase()}</span>
+                            </div>
+                        `;
+
+                        // Adiciona ao Set para evitar duplicatas no select
+                        setoresUnicos.add(setor.nome);
+
+                        // Atualiza a contagem da matriz
+                        const chaveMatriz = `${risco.probabilidade}_${risco.impacto}`;
+                        if (matrizData[chaveMatriz] !== undefined) {
+                            matrizData[chaveMatriz]++;
+                        }
+                    });
+                } else {
+                    listaSetores.innerHTML += '<p class="card">📭 Nenhum setor/risco cadastrado ainda.</p>';
+                }
+
+                // Atualiza o Select Psicossocial
+                setoresUnicos.forEach(nome => {
+                    selectPsico.innerHTML += `<option value="${nome}">${nome}</option>`;
+                });
+
+                // Atualiza a visualização da Matriz de Risco no HTML
+                const celulasMatriz = document.querySelectorAll('#matriz-risco-visual .celula[data-prob]');
+                celulasMatriz.forEach(celula => {
+                    const p = celula.getAttribute('data-prob');
+                    const i = celula.getAttribute('data-imp');
+                    const chave = `${p}_${i}`;
+                    const count = matrizData[chave] || 0;
+                    celula.textContent = count > 0 ? `${count} Risco(s)` : '';
+                    celula.title = `Probabilidade: ${p}, Impacto: ${i} - ${count} risco(s) cadastrado(s)`;
+
+                    // Destacar células com riscos
+                    if (count > 0) {
+                        celula.style.transform = 'scale(1.05)';
+                        celula.style.boxShadow = '0 0 10px rgba(0,0,0,0.3)';
+                    }
+                });
+
+            } catch (error) {
+                console.error("Erro ao carregar dados: ", error);
+                listaSetores.innerHTML = '<p class="status-message status-error">❌ Erro ao carregar dados do servidor: ' + error.message + '</p>';
+            }
+        }
+
+        // Carregar Avaliações Psicossociais
+        async function carregarAvaliacoesPsicossociais() {
+            const listaPsico = document.getElementById('lista-psicossocial');
+            listaPsico.innerHTML = '<h3>🧠 Avaliações Psicossociais Registradas:</h3>';
+
+            try {
+                const response = await fetch('/api/psicossocial');
+                const result = await response.json();
+
+                if (result.avaliacoes && result.avaliacoes.length > 0) {
+                    result.avaliacoes.forEach(psico => {
+                        // Ícone para autonomia
+                        let autonomiaIcon = '🟡';
+                        if (psico.autonomia === 'Alta') autonomiaIcon = '🟢';
+                        else if (psico.autonomia === 'Baixa') autonomiaIcon = '🔴';
+
+                        // Ícone para suporte
+                        let suporteIcon = '🟡';
+                        if (psico.suporte === 'Adequado') suporteIcon = '🟢';
+                        else if (psico.suporte === 'Precário') suporteIcon = '🔴';
+
+                        listaPsico.innerHTML += `
+                            <div class="card">
+                                <strong>🏭 Setor:</strong> ${psico.setor}<br>
+                                <strong>📋 Demanda:</strong> ${psico.demanda}<br>
+                                <strong>🎯 Autonomia:</strong> ${autonomiaIcon} ${psico.autonomia}<br>
+                                <strong>🤝 Suporte:</strong> ${suporteIcon} ${psico.suporte}
+                            </div>
+                        `;
+                    });
+                } else {
+                    listaPsico.innerHTML += '<p class="card">📭 Nenhuma avaliação psicossocial registrada ainda.</p>';
+                }
+            } catch (error) {
+                console.error("Erro ao carregar avaliações psicossociais: ", error);
+                listaPsico.innerHTML = '<p class="status-message status-error">❌ Erro ao carregar avaliações psicossociais: ' + error.message + '</p>';
+            }
+        }
+
+        // Carregar dados da empresa ao iniciar
+        async function carregarDadosEmpresa() {
+            try {
+                const response = await fetch('/api/empresa');
+                const result = await response.json();
+
+                if (result.empresa) {
+                    const dados = result.empresa;
+                    document.getElementById('razaoSocial').value = dados.razaoSocial || '';
+                    document.getElementById('cnpj').value = dados.cnpj || '';
+                    document.getElementById('endereco').value = dados.endereco || '';
+                }
+            } catch (error) {
+                console.error("Erro ao carregar dados da empresa:", error);
+            }
+        }
+
+        // Atualizar estatísticas
+        async function atualizarEstatisticas() {
+            try {
+                const [setoresResponse, psicossocialResponse] = await Promise.all([
+                    fetch('/api/setores'),
+                    fetch('/api/psicossocial')
+                ]);
+
+                const setoresResult = await setoresResponse.json();
+                const psicossocialResult = await psicossocialResponse.json();
+
+                const totalRiscos = setoresResult.setores ? setoresResult.setores.length : 0;
+                const totalPsicossocial = psicossocialResult.avaliacoes ? psicossocialResult.avaliacoes.length : 0;
+
+                // Contar setores únicos
+                const setoresUnicos = new Set();
+                if (setoresResult.setores) {
+                    setoresResult.setores.forEach(setor => setoresUnicos.add(setor.nome));
+                }
+
+                // Contar riscos altos
+                let riscosAltos = 0;
+                if (setoresResult.setores) {
+                    setoresResult.setores.forEach(setor => {
+                        if (setor.risco.nivel > 15) riscosAltos++;
+                    });
+                }
+
+                document.getElementById('total-riscos').textContent = totalRiscos;
+                document.getElementById('total-setores').textContent = setoresUnicos.size;
+                document.getElementById('total-psicossocial').textContent = totalPsicossocial;
+                document.getElementById('riscos-altos').textContent = riscosAltos;
+
+            } catch (error) {
+                console.error("Erro ao atualizar estatísticas:", error);
+            }
+        }
+
+        // =====================================================================
+        // 4. FUNÇÕES DE RELATÓRIO E EXPORTAÇÃO
+        // =====================================================================
+
+        async function gerarPDFProfissional() {
+            const btnGerar = document.querySelector('.btn-pdf');
+            const statusPdf = document.getElementById('status-pdf');
+            const textoOriginal = btnGerar.textContent;
+
+            btnGerar.disabled = true;
+            btnGerar.textContent = '⏳ Gerando PDF...';
+
+            try {
+                const response = await fetch('/api/gerar-pdf', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    statusPdf.textContent = "✅ PDF gerado com sucesso! Iniciando download...";
+                    statusPdf.className = "status-message status-success";
+
+                    // Download automático do PDF
+                    setTimeout(() => {
+                        window.open(`/download-pdf/${result.filename}`, '_blank');
+                    }, 1000);
+
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                statusPdf.textContent = `❌ Erro ao gerar PDF: ${error.message}`;
+                statusPdf.className = "status-message status-error";
+            } finally {
+                btnGerar.disabled = false;
+                btnGerar.textContent = textoOriginal;
+
+                setTimeout(() => {
+                    statusPdf.textContent = '';
+                    statusPdf.className = 'status-message';
+                }, 5000);
+            }
+        }
+
+        // Limpar todos os dados
+        async function limparDados() {
+            if (confirm("⚠️ TEM CERTEZA QUE DESEJA LIMPAR TODOS OS DADOS?\n\nEsta ação não pode ser desfeita e todos os setores, riscos e avaliações serão permanentemente excluídos.")) {
+                try {
+                    const response = await fetch('/api/limpar', {
+                        method: 'POST'
+                    });
+                    const result = await response.json();
+
+                    if (result.status === 'success') {
+                        alert("✅ Todos os dados foram limpos com sucesso!");
+                        carregarSetoresEMatriz();
+                        carregarAvaliacoesPsicossociais();
+                        atualizarEstatisticas();
+                        document.getElementById('form-empresa').reset();
+                    } else {
+                        throw new Error(result.message);
+                    }
+                } catch (error) {
+                    alert("❌ Erro ao limpar dados: " + error.message);
+                }
+            }
+        }
+
+        // Exportar dados
+        async function exportarDados() {
+            try {
+                const [empresaResponse, setoresResponse, psicossocialResponse] = await Promise.all([
+                    fetch('/api/empresa'),
+                    fetch('/api/setores'),
+                    fetch('/api/psicossocial')
+                ]);
+
+                const empresaData = await empresaResponse.json();
+                const setoresData = await setoresResponse.json();
+                const psicossocialData = await psicossocialResponse.json();
+
+                const dadosExportacao = {
+                    empresa: empresaData.empresa,
+                    setores: setoresData.setores,
+                    psicossocial: psicossocialData.avaliacoes,
+                    dataExportacao: new Date().toISOString(),
+                    versao: '1.0'
+                };
+
+                const blob = new Blob([JSON.stringify(dadosExportacao, null, 2)], {
+                    type: 'application/json'
+                });
+
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `pgr_dados_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                alert("✅ Dados exportados com sucesso!");
+
+            } catch (error) {
+                alert("❌ Erro ao exportar dados: " + error.message);
+            }
+        }
+
+        // =====================================================================
+        // 5. INICIALIZAÇÃO
+        // =====================================================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("🚀 Página carregada, inicializando dados...");
+
+            // Inicializar com algumas seções fechadas
+            document.getElementById('setores-content').classList.add('hidden');
+            document.getElementById('matriz-content').classList.add('hidden');
+            document.getElementById('psicossocial-content').classList.add('hidden');
+            document.getElementById('relatorio-content').classList.add('hidden');
+
+            // Carregar dados
+            carregarDadosEmpresa();
+            carregarSetoresEMatriz();
+            carregarAvaliacoesPsicossociais();
+            atualizarEstatisticas();
+
+            // Atualizar estatísticas a cada 30 segundos
+            setInterval(atualizarEstatisticas, 30000);
+        });
+    </script>
+</body>
+</html>
